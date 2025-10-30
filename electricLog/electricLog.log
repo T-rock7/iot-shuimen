@@ -1,0 +1,14 @@
+2025-10-28 09:41:42.016 INFO  [main] o.s.core.KotlinDetector - Kotlin reflection implementation not found at runtime, related features won't be available.
+2025-10-28 09:41:42.311 INFO  [main] org.example.IotApplication - Starting IotApplication on MS-CYUYCTFBTLKL with PID 21928 (E:\workspace\iot-shuimen\iot-shuimen\target\classes started by Administrator in E:\workspace\iot-shuimen\iot-shuimen)
+2025-10-28 09:41:42.312 DEBUG [main] org.example.IotApplication - Running with Spring Boot v2.1.1.RELEASE, Spring v5.1.3.RELEASE
+2025-10-28 09:41:42.312 INFO  [main] org.example.IotApplication - No active profile set, falling back to default profiles: default
+2025-10-28 09:41:42.781 DEBUG [main] org.apache.ibatis.logging.LogFactory - Logging initialized using 'class org.apache.ibatis.logging.slf4j.Slf4jImpl' adapter.
+2025-10-28 09:41:42.783 DEBUG [main] o.m.s.mapper.ClassPathMapperScanner - Identified candidate component class: file [E:\workspace\iot-shuimen\iot-shuimen\target\classes\org\example\background\dao\WaterRowDao.class]
+2025-10-28 09:41:42.784 DEBUG [main] o.m.s.mapper.ClassPathMapperScanner - Creating MapperFactoryBean with name 'waterRowDao' and 'org.example.background.dao.WaterRowDao' mapperInterface
+2025-10-28 09:41:42.784 DEBUG [main] o.m.s.mapper.ClassPathMapperScanner - Enabling autowire by type for MapperFactoryBean with name 'waterRowDao'.
+2025-10-28 09:41:43.937 INFO  [main] o.s.s.c.ThreadPoolTaskScheduler - Initializing ExecutorService 'taskScheduler'
+2025-10-28 09:41:44.041 INFO  [main] org.example.IotApplication - Started IotApplication in 1.989 seconds (JVM running for 2.609)
+2025-10-28 09:41:44.422 INFO  [nioEventLoopGroup-2-1] i.n.handler.logging.LoggingHandler - [id: 0xf6de93a2] REGISTERED
+2025-10-28 09:41:44.422 INFO  [nioEventLoopGroup-2-1] i.n.handler.logging.LoggingHandler - [id: 0xf6de93a2] BIND: 0.0.0.0/0.0.0.0:8886
+2025-10-28 09:41:44.423 INFO  [nioEventLoopGroup-2-1] i.n.handler.logging.LoggingHandler - [id: 0xf6de93a2, L:/0:0:0:0:0:0:0:0:8886] ACTIVE
+2025-10-28 09:41:46.926 INFO  [Thread-2] o.s.s.c.ThreadPoolTaskScheduler - Shutting down ExecutorService 'taskScheduler'

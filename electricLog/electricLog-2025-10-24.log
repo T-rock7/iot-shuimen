@@ -1,0 +1,26 @@
+2025-10-24 16:20:26.052 INFO  [main] o.s.core.KotlinDetector - Kotlin reflection implementation not found at runtime, related features won't be available.
+2025-10-24 16:20:26.332 INFO  [main] org.example.IotApplication - Starting IotApplication on MS-CYUYCTFBTLKL with PID 16940 (E:\workspace\iot-shuimen\iot-shuimen\target\classes started by Administrator in E:\workspace\iot-shuimen\iot-shuimen)
+2025-10-24 16:20:26.333 DEBUG [main] org.example.IotApplication - Running with Spring Boot v2.1.1.RELEASE, Spring v5.1.3.RELEASE
+2025-10-24 16:20:26.333 INFO  [main] org.example.IotApplication - No active profile set, falling back to default profiles: default
+2025-10-24 16:20:26.832 DEBUG [main] org.apache.ibatis.logging.LogFactory - Logging initialized using 'class org.apache.ibatis.logging.slf4j.Slf4jImpl' adapter.
+2025-10-24 16:20:26.833 DEBUG [main] o.m.s.mapper.ClassPathMapperScanner - Identified candidate component class: file [E:\workspace\iot-shuimen\iot-shuimen\target\classes\org\example\background\dao\WaterRowDao.class]
+2025-10-24 16:20:26.834 DEBUG [main] o.m.s.mapper.ClassPathMapperScanner - Creating MapperFactoryBean with name 'waterRowDao' and 'org.example.background.dao.WaterRowDao' mapperInterface
+2025-10-24 16:20:26.834 DEBUG [main] o.m.s.mapper.ClassPathMapperScanner - Enabling autowire by type for MapperFactoryBean with name 'waterRowDao'.
+2025-10-24 16:20:27.887 INFO  [main] o.e.collector.WaterMeterCollector - 串口 COM1 已打开，波特率 9600
+2025-10-24 16:20:28.302 INFO  [main] o.s.s.c.ThreadPoolTaskScheduler - Initializing ExecutorService 'taskScheduler'
+2025-10-24 16:20:28.401 INFO  [main] org.example.IotApplication - Started IotApplication in 2.324 seconds (JVM running for 2.956)
+2025-10-24 16:20:43.629 INFO  [Thread-3] o.s.s.c.ThreadPoolTaskScheduler - Shutting down ExecutorService 'taskScheduler'
+2025-10-24 16:20:43.630 INFO  [Thread-3] o.e.collector.WaterMeterCollector - 串口资源已释放
+2025-10-24 16:20:46.304 INFO  [main] o.s.core.KotlinDetector - Kotlin reflection implementation not found at runtime, related features won't be available.
+2025-10-24 16:20:46.601 INFO  [main] org.example.IotApplication - Starting IotApplication on MS-CYUYCTFBTLKL with PID 6696 (E:\workspace\iot-shuimen\iot-shuimen\target\classes started by Administrator in E:\workspace\iot-shuimen\iot-shuimen)
+2025-10-24 16:20:46.601 DEBUG [main] org.example.IotApplication - Running with Spring Boot v2.1.1.RELEASE, Spring v5.1.3.RELEASE
+2025-10-24 16:20:46.601 INFO  [main] org.example.IotApplication - No active profile set, falling back to default profiles: default
+2025-10-24 16:20:47.078 DEBUG [main] org.apache.ibatis.logging.LogFactory - Logging initialized using 'class org.apache.ibatis.logging.slf4j.Slf4jImpl' adapter.
+2025-10-24 16:20:47.080 DEBUG [main] o.m.s.mapper.ClassPathMapperScanner - Identified candidate component class: file [E:\workspace\iot-shuimen\iot-shuimen\target\classes\org\example\background\dao\WaterRowDao.class]
+2025-10-24 16:20:47.080 DEBUG [main] o.m.s.mapper.ClassPathMapperScanner - Creating MapperFactoryBean with name 'waterRowDao' and 'org.example.background.dao.WaterRowDao' mapperInterface
+2025-10-24 16:20:47.080 DEBUG [main] o.m.s.mapper.ClassPathMapperScanner - Enabling autowire by type for MapperFactoryBean with name 'waterRowDao'.
+2025-10-24 16:20:47.939 INFO  [main] o.e.collector.WaterMeterCollector - 串口 COM1 已打开，波特率 9600
+2025-10-24 16:20:48.364 INFO  [main] o.s.s.c.ThreadPoolTaskScheduler - Initializing ExecutorService 'taskScheduler'
+2025-10-24 16:20:48.454 INFO  [main] org.example.IotApplication - Started IotApplication in 2.122 seconds (JVM running for 2.677)
+2025-10-24 16:45:06.269 INFO  [Thread-3] o.s.s.c.ThreadPoolTaskScheduler - Shutting down ExecutorService 'taskScheduler'
+2025-10-24 16:45:06.271 INFO  [Thread-3] o.e.collector.WaterMeterCollector - 串口资源已释放
