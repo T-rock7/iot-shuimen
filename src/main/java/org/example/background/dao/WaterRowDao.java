@@ -26,7 +26,7 @@ public interface WaterRowDao {
 
 
     @UpdateProvider(type = WaterRowCondition.class, method = "updateDeviceTime")
-    int updateDeviceTime(@Param("deviceCode") String deviceCode);
+    int updateDeviceTime(@Param("deviceCode") String deviceCode, @Param("battery") int battery);
 
     // ===== 天表 =====
     @InsertProvider(type = WaterRowCondition.class, method = "insertDay")

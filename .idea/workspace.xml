@@ -4,7 +4,32 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6c04c7cd-47db-4f9f-b1a1-3db893a1b66a" name="更改" comment="" />
+    <list default="true" id="6c04c7cd-47db-4f9f-b1a1-3db893a1b66a" name="更改" comment="">
+      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/mqtt/MqttWaterGateListener.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/mqtt/WaterGateMqttParser.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/electricLog/electricLog.log" beforeDir="false" afterPath="$PROJECT_DIR$/electricLog/electricLog.log" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/IotApplication.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/IotApplication.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/background/service/WaterSerialIngestService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/background/service/WaterSerialIngestService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/socket/BootNettyUdpServer.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/socket/BootNettyUdpServerThread.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/socket/BootNettyUdpUnifiedHandler.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/application.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/application.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/IotApplication.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/IotApplication.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/background/service/WaterSerialIngestService.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/background/service/WaterSerialIngestService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/socket/BootNettyUdpServer$1.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/socket/BootNettyUdpServer.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/socket/BootNettyUdpServerThread.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/socket/BootNettyUdpUnifiedHandler$ModbusParsed.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/socket/BootNettyUdpUnifiedHandler.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/iot-shuimen-1.0-SNAPSHOT.jar" beforeDir="false" afterPath="$PROJECT_DIR$/target/iot-shuimen-1.0-SNAPSHOT.jar" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/iot-shuimen-1.0-SNAPSHOT.jar.original" beforeDir="false" afterPath="$PROJECT_DIR$/target/iot-shuimen-1.0-SNAPSHOT.jar.original" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -17,34 +42,41 @@
       </list>
     </option>
   </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 6
 }</component>
   <component name="ProjectId" id="31rkNzodsFqd0jkxos9EtjMBzyF" />
+  <component name="ProjectLevelVcsManager">
+    <ConfirmationsSetting value="2" id="Add" />
+  </component>
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Application.IotApplication.executor": "Debug",
-    "Maven.iot-sanchuan [clean].executor": "Run",
-    "Maven.iot-sanchuan [package].executor": "Run",
-    "Maven.iot-shuimen [clean].executor": "Run",
-    "Maven.iot-shuimen [package].executor": "Run",
-    "Maven.iot-zhengtai [clean].executor": "Run",
-    "Maven.iot-zhengtai [install].executor": "Run",
-    "Maven.iot-zhengtai [package].executor": "Run",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "E:/workspace/iot-shuimen/iot-shuimen/src/main/java/org/example/background/entity",
-    "project.structure.last.edited": "模块",
-    "project.structure.proportion": "0.0",
-    "project.structure.side.proportion": "0.0",
-    "应用程序.IotApplication.executor": "Debug",
-    "应用程序.Test.executor": "Debug"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Application.IotApplication.executor&quot;: &quot;Debug&quot;,
+    &quot;Maven.iot-sanchuan [clean].executor&quot;: &quot;Run&quot;,
+    &quot;Maven.iot-sanchuan [package].executor&quot;: &quot;Run&quot;,
+    &quot;Maven.iot-shuimen [clean].executor&quot;: &quot;Run&quot;,
+    &quot;Maven.iot-shuimen [package].executor&quot;: &quot;Run&quot;,
+    &quot;Maven.iot-zhengtai [clean].executor&quot;: &quot;Run&quot;,
+    &quot;Maven.iot-zhengtai [install].executor&quot;: &quot;Run&quot;,
+    &quot;Maven.iot-zhengtai [package].executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;E:/workspace/iot-shuimen/iot-shuimen/src/main/java/org/example/background/entity&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;模块&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.0&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.0&quot;,
+    &quot;应用程序.IotApplication.executor&quot;: &quot;Debug&quot;,
+    &quot;应用程序.Test.executor&quot;: &quot;Debug&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="E:\workspace\iot-zhengtai\iot-zhengtai\src\main\resources" />

@@ -94,6 +94,7 @@ public class WaterRowCondition {
         SQL sql = new SQL();
         sql.UPDATE("pro_device");
         sql.SET("update_time = NOW()");
+        sql.SET("r1 = #{battery}");
         sql.WHERE("bianhao = #{deviceCode}");  // 或者 device_code
         return sql.toString();
     }
