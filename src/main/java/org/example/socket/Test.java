@@ -1,69 +1,83 @@
 package org.example.socket;
 
+import org.eclipse.paho.client.mqttv3.MqttClient;
+import org.eclipse.paho.client.mqttv3.MqttConnectOptions;
+import org.eclipse.paho.client.mqttv3.MqttMessage;
+import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
+
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 
 public class Test {
 
-    // === 按需修改 ===
-    private static final String HOST = "127.0.0.1"; // 你的本地服务IP
-    private static final int PORT = 7779;           // 你的本地服务端口（看你应用的server.port）
-    private static final int CONNECT_TIMEOUT_MS = 5000;
+    // ===== 按你现场情况修改这几个常量 =====
+    // 1. Broker 地址（如果你 application.yml 里是 mqtt.url=tcp://111.229.30.246:10086，就写一样的）
+    private static final String BROKER_URL = "tcp://111.229.30.246:10086";
 
-    // 生产日志里那帧（空格随意，大小写都行）
-    private static final String HEX_FRAME =
-            "68 3E 01 3E 01 68 88 22 20 FD 52 00 0C 60 01 01 01 03 15 10 17 09 25 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 10 00 10 00 10 00 10 59 22 63 22 56 22 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 AD 16";
+    // 2. 测试用 clientId，随便起一个，不要和线上 listener 的 clientId 冲突
+    private static final String CLIENT_ID  = "watermeter_test_sender";
+
+    // 3. topic，要和监听端订阅的一致，例如：uc/6772E02947270013/uplink
+    private static final String TOPIC      = "uc/6772E02947270013/uplink";
+
+    // 4. 你要发送的报文 HEX（中间不要空格，如果有可以保留，程序会去掉）
+    private static final String HEX_PAYLOAD =
+            "02000100840008550030313031303130303637373245303239343732373030313338363739363930373235353830363534363030383636353631303739363338393836303445363139323339313131373936330F003307EFF544316909F300850072000001754D07EF4D47316909F300850072000001754D07EFA549316909F300850072000001754D";
 
     public static void main(String[] args) throws Exception {
-        byte[] payload = hexToBytes(HEX_FRAME);
+        // 把 HEX 转成字节数组（设备真实发的就是字节）
+        byte[] payload = hexToBytes(HEX_PAYLOAD);
 
-        System.out.println("[SEND] bytes length = " + payload.length);
-        System.out.println("[SEND] hex         = " + toPrettyHex(payload));
+        System.out.println("准备发送 MQTT 报文：");
+        System.out.println("Broker = " + BROKER_URL);
+        System.out.println("Topic  = " + TOPIC);
+        System.out.println("HEX    = " + HEX_PAYLOAD);
+        System.out.println("Bytes length = " + payload.length);
 
-        try (Socket socket = new Socket()) {
-            socket.connect(new InetSocketAddress(HOST, PORT), CONNECT_TIMEOUT_MS);
-            socket.setTcpNoDelay(true);
+        // 创建 MQTT 客户端
+        MqttClient client = new MqttClient(BROKER_URL, CLIENT_ID, new MemoryPersistence());
 
-            OutputStream os = socket.getOutputStream();
-            os.write(payload);
-            os.flush();
+        MqttConnectOptions options = new MqttConnectOptions();
+        options.setAutomaticReconnect(false);
+        options.setCleanSession(true);
 
-            System.out.println("[SEND] done -> " + HOST + ":" + PORT);
+        client.connect(options);
+        System.out.println("MQTT 已连接");
 
-            // 若需要保持连接一会儿观察服务端日志，可以稍微睡一下
-            Thread.sleep(500);
-        }
+        // 构造消息
+        MqttMessage message = new MqttMessage(payload);
+        message.setQos(0); // 一般采集用 QoS0 即可
+
+        // 发布
+        client.publish(TOPIC, message);
+        System.out.println("消息已发送");
+
+        // 稍微等一下，避免程序太快退出
+        Thread.sleep(1000L);
+
+        client.disconnect();
+        client.close();
+        System.out.println("MQTT 已断开，测试结束");
     }
 
-    /** 把形如 "68 3E 01 ..." 的字符串转成字节数组 */
+    /**
+     * 十六进制字符串转字节数组
+     * 支持中间有空格，例如 "02 00 01 00 ..."
+     */
     private static byte[] hexToBytes(String hex) {
-        String cleaned = hex.replaceAll("(?i)0x", "")
-                .replaceAll("[^0-9A-Fa-f]", "");
-        if ((cleaned.length() & 1) == 1) {
-            throw new IllegalArgumentException("非法十六进制长度: " + cleaned.length());
+        if (hex == null) {
+            return new byte[0];
         }
-        int len = cleaned.length() / 2;
-        byte[] out = new byte[len];
-        for (int i = 0; i < len; i++) {
-            int hi = Character.digit(cleaned.charAt(i * 2), 16);
-            int lo = Character.digit(cleaned.charAt(i * 2 + 1), 16);
-            if (hi < 0 || lo < 0) {
-                throw new IllegalArgumentException("包含非十六进制字符");
-            }
-            out[i] = (byte) ((hi << 4) | lo);
+        String cleanHex = hex.replaceAll("\\s+", "");
+        int len = cleanHex.length();
+        if (len % 2 != 0) {
+            throw new IllegalArgumentException("HEX 字符串长度必须是偶数: " + cleanHex);
+        }
+        byte[] out = new byte[len / 2];
+        for (int i = 0; i < len; i += 2) {
+            out[i / 2] = (byte) Integer.parseInt(cleanHex.substring(i, i + 2), 16);
         }
         return out;
     }
-
-    /** 打印友好的十六进制（两位大写+空格） */
-    private static String toPrettyHex(byte[] data) {
-        StringBuilder sb = new StringBuilder(data.length * 3);
-        for (int i = 0; i < data.length; i++) {
-            sb.append(String.format("%02X", data[i]));
-            if (i < data.length - 1) sb.append(' ');
-        }
-        return sb.toString();
-    }
-
 }

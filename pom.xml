@@ -12,7 +12,7 @@
     </parent>
 
     <groupId>org.example</groupId>
-    <artifactId>iot-shuimen</artifactId>
+    <artifactId>iot-shuimen-small</artifactId>
     <version>1.0-SNAPSHOT</version>
 
     <properties>

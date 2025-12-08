@@ -1,9 +1,9 @@
 package org.example.background.service;
 
 import org.example.background.dao.WaterRowDao;
-import org.example.background.entity.WaterRow;
 import org.example.background.entity.WaterDayRow;
 import org.example.background.entity.WaterMonthRow;
+import org.example.background.entity.WaterRow;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -26,39 +26,61 @@ public class WaterSerialIngestService {
     private WaterRowDao waterRowDao;
 
     // 业务常量（按现场改）
-    private static final String  PHENOTYPE   = "水门水表";
+    private static final String PHENOTYPE = "水门水表";
 
     /** 为防止一次性补太多小时，可设上限（例如 72 小时） */
     private static final int MAX_BACKFILL_HOURS = 72;
 
     /**
-     * 保存MQTT的流水数据
+     * 保存 MQTT 的流水数据（支持多通道、带设备时间戳）。
+     *
+     * @param deviceCode  设备编号
+     * @param totalM3     累计读数（m³）
+     * @param deltaM3     本次增量（目前等于 total，可按需要调整）
+     * @param battery     电池电量（百分比，-1 表示未知）
+     * @param rawHex      原始 HEX 报文
+     * @param clientAddr  来源地址（这里传 topic 即可）
+     * @param channel     通道号（0/1/2...）
+     * @param sampleTime  设备上报的时间（已经按北京时间换算），用于采集时间取整点
      */
-    public void saveFromSerial(String deviceCode, double totalM3, double deltaM3, int battery,
-                               String rawHex, String clientAddr, Integer channel) {
-        if (channel == null) channel = 00;
-        String source = "mqtt";
-        Date nowHour = truncateToHour(new Date());
+    public void saveFromSerial(String deviceCode,
+                               double totalM3,
+                               double deltaM3,
+                               int battery,
+                               String rawHex,
+                               String clientAddr,
+                               Integer channel,
+                               Date sampleTime) {
 
-        // ⏱ 补录缺失小时
+        if (channel == null) channel = 0;
+        String source = "mqtt";
+
+        // 如果没解析到设备时间戳，兜底用本地当前时间
+        Date baseTime = (sampleTime != null) ? sampleTime : new Date();
+        // 按小时取整，例如 16:23 → 16:00
+        Date nowHour = truncateToHour(baseTime);
+
+        // 先补录缺失小时（基于历史记录 + 当前累计值）
         try {
-            backfillMissingHours(deviceCode, totalM3, clientAddr, channel,nowHour);
+            backfillMissingHours(deviceCode, totalM3, clientAddr, channel, nowHour);
         } catch (Exception e) {
-            log.error("补录缺失小时失败 device={}, err={}", deviceCode, e.getMessage());
+            log.error("补录缺失小时失败 device={}, err={}", deviceCode, e.getMessage(), e);
         }
 
+        // 查当前小时是否已有记录（按设备 + 整点时间）
         WaterRow probeCur = new WaterRow();
         probeCur.setWaterCode(deviceCode);
         probeCur.setAcquisitionTime(nowHour);
         WaterRow existsCur = waterRowDao.selectByCodeAndTime(probeCur);
 
+        // 查本月最新一条，用于计算增量
         WaterRow last = selectLastByCodeSameMonth(deviceCode);
         double prevTotal = (last != null && last.getIntegratedFlux() != null)
                 ? last.getIntegratedFlux().doubleValue() : -1.0;
 
+        // 累计差值（保留四位小数，避免 0.0072 被四舍五入成 0.01）
         BigDecimal effDelta = bd(Math.max(0.0,
                 (prevTotal < 0 ? deltaM3 : (totalM3 - prevTotal))), 4);
-
         BigDecimal totalBD = bd(totalM3, 4);
 
         WaterRow row = new WaterRow();
@@ -68,22 +90,38 @@ public class WaterSerialIngestService {
             row.setWaterId(md5(deviceCode + "|" + fmtHour(nowHour)));
         }
 
-        row.setStopNumber(channel);       // ✔ 使用新通道号
+        // ===== 基本字段 =====
+        row.setStopNumber(channel);     // ✔ 通道号写入 stop_number
         row.setPhenotype(PHENOTYPE);
         row.setClientAddress(deviceCode);
-        row.setVersionNumber(source);     // ✔ 标记来源 serial/mqtt
+        row.setVersionNumber(source);   // ✔ 标记来源：mqtt
 
-        row.setIntegratedFlux(totalBD);
-        row.setInstantaneousDelivery(effDelta);
+        row.setIntegratedFlux(totalBD);        // 累计
+        row.setInstantaneousDelivery(effDelta);// 本小时增量
         row.setTransientFlowSymbol(effDelta.signum() >= 0 ? "正向" : "反向");
-        row.setIntegratedFluxDir(effDelta);
+        row.setIntegratedFluxDir(effDelta);    // 实际使用量 = 增量
 
-        row.setAcquisitionTime(nowHour);
+        row.setIntegratedFluxInit(null);
+        row.setCumulativeRunningTime(null);
+        row.setPositiveCumulativeTraffic(totalBD);
+        row.setPositiveCumulativeRunTime(null);
+        row.setNegativeCumulativeTraffic(BigDecimal.ZERO);
+        row.setNegativeCumulativeRunningTime(null);
+        row.setWaterTemperature(null);
+        row.setCellVoltage(null);
+        row.setCaliber(null);
+        row.setRange(null);
+        row.setFaultCode("正常");
+        row.setAlarmCode("正常");
+        row.setDiagnosticCode(null);
+        row.setIsTheDataValid("有效");
+
+        row.setAcquisitionTime(nowHour);       // ✔ 用设备时间整点
         row.setCreateTime(new Date());
 
         row.setR1(truncateByGbk(rawHex, 490));
         row.setR2(null);
-        row.setR3("source=serial|mode=hourly");
+        row.setR3("source=mqtt|mode=hourly");
 
         row.setDamping(null);
         row.setDatacheck("1");
@@ -105,12 +143,14 @@ public class WaterSerialIngestService {
         }
 
         if (ok) {
+            // 更新设备表的更新时间 + 电池电量
             try {
-                waterRowDao.updateDeviceTime(row.getClientAddress(),battery);
+                waterRowDao.updateDeviceTime(row.getClientAddress(), battery);
             } catch (Exception e) {
                 log.error("更新设备表失败：{}", e.getMessage());
             }
 
+            // 若命中 00:00:00 → 写天/月聚合
             try {
                 if (isMidnight(nowHour)) {
                     maybeUpsertDayAndMonth(deviceCode, nowHour, totalBD);
@@ -124,7 +164,11 @@ public class WaterSerialIngestService {
     /**
      * 补录从“lastHour+1”到“nowHour-1”的每个缺失整点；若某个补录小时是 00:00:00，同步写天/月聚合。
      */
-    private void backfillMissingHours(String deviceCode, double currentTotal, String clientAddr,Integer channel, Date nowHour) {
+    private void backfillMissingHours(String deviceCode,
+                                      double currentTotal,
+                                      String clientAddr,
+                                      Integer channel,
+                                      Date nowHour) {
         WaterRow last = selectLastByCodeSameMonth(deviceCode);
         if (last == null || last.getAcquisitionTime() == null || last.getIntegratedFlux() == null) {
             return;
@@ -143,7 +187,7 @@ public class WaterSerialIngestService {
         double deltaTotal = currentTotal - prevTotal;
         if (deltaTotal < 0) deltaTotal = 0;
 
-        long deltaCents = Math.round(deltaTotal * 100.0);
+        long deltaCents = Math.round(deltaTotal * 10000.0); // 四位小数
         long perHourCents = deltaCents / diffHours;
         // 余数留给“当前小时”，不分配到补录小时
 
@@ -156,9 +200,9 @@ public class WaterSerialIngestService {
             WaterRow exists = waterRowDao.selectByCodeAndTime(probe);
             if (exists != null) continue;
 
-            double fillTotal = (prevTotal * 100.0 + perHourCents * h) / 100.0;
+            double fillTotal = (prevTotal * 10000.0 + perHourCents * h) / 10000.0;
             BigDecimal fillTotalBD = bd(fillTotal, 4);
-            BigDecimal hourDeltaBD = bd(perHourCents / 100.0, 4);
+            BigDecimal hourDeltaBD = bd(perHourCents / 10000.0, 4);
 
             WaterRow row = new WaterRow();
             row.setWaterId(md5(deviceCode + "|" + fmtHour(fillHour)));
@@ -166,7 +210,7 @@ public class WaterSerialIngestService {
             row.setStopNumber(channel);
             row.setPhenotype(PHENOTYPE);
             row.setClientAddress(deviceCode);
-            row.setVersionNumber(null);
+            row.setVersionNumber("backfill");
 
             row.setIntegratedFlux(fillTotalBD);
             row.setInstantaneousDelivery(hourDeltaBD);
@@ -212,7 +256,6 @@ public class WaterSerialIngestService {
             log.info("水门-补录 缺失小时 success={}, device={}, hour={}, total={}, delta={}",
                     ok, deviceCode, fmtHour(fillHour), fillTotalBD, hourDeltaBD);
 
-            // ✅ 补录小时若是 00:00:00，同步补写天/月聚合
             if (ok && isMidnight(fillHour)) {
                 try {
                     maybeUpsertDayAndMonth(deviceCode, fillHour, fillTotalBD);
@@ -274,7 +317,7 @@ public class WaterSerialIngestService {
         }
     }
 
-    // 同月“最新一条”（你已有对应 Mapper）
+    // 同月“最新一条”
     private WaterRow selectLastByCodeSameMonth(String deviceCode) {
         WaterRow probe = new WaterRow();
         probe.setWaterCode(deviceCode);
@@ -282,12 +325,15 @@ public class WaterSerialIngestService {
     }
 
     // ===== 工具 =====
+
     private static BigDecimal bd(double v, int scale) {
         return new BigDecimal(v).setScale(scale, RoundingMode.HALF_UP);
     }
+
     private static BigDecimal safeScale2(BigDecimal v) {
         return v == null ? null : v.setScale(2, RoundingMode.HALF_UP);
     }
+
     private static Date truncateToHour(Date d) {
         Calendar c = Calendar.getInstance();
         c.setTime(d);
@@ -296,6 +342,7 @@ public class WaterSerialIngestService {
         c.set(Calendar.MILLISECOND, 0);
         return c.getTime();
     }
+
     private static Date truncateToDay(Date d) {
         Calendar c = Calendar.getInstance();
         c.setTime(d);
@@ -305,6 +352,7 @@ public class WaterSerialIngestService {
         c.set(Calendar.MILLISECOND, 0);
         return c.getTime();
     }
+
     private static Date firstDayOfMonthZero(Date d) {
         Calendar c = Calendar.getInstance();
         c.setTime(d);
@@ -315,6 +363,7 @@ public class WaterSerialIngestService {
         c.set(Calendar.MILLISECOND, 0);
         return c.getTime();
     }
+
     private static Date firstDayOfPrevMonthZero(Date d) {
         Calendar c = Calendar.getInstance();
         c.setTime(d);
@@ -326,30 +375,36 @@ public class WaterSerialIngestService {
         c.set(Calendar.MILLISECOND, 0);
         return c.getTime();
     }
+
     private static Date addHours(Date d, int hours) {
         Calendar c = Calendar.getInstance();
         c.setTime(d);
         c.add(Calendar.HOUR_OF_DAY, hours);
         return c.getTime();
     }
+
     private static Date addDays(Date d, int days) {
         Calendar c = Calendar.getInstance();
         c.setTime(d);
         c.add(Calendar.DAY_OF_MONTH, days);
         return c.getTime();
     }
+
     private static boolean isMidnight(Date d) {
         Calendar c = Calendar.getInstance();
         c.setTime(d);
         return c.get(Calendar.HOUR_OF_DAY) == 0;
     }
+
     private static int hoursBetween(Date startHour, Date endHour) {
         long diff = truncateToHour(endHour).getTime() - truncateToHour(startHour).getTime();
         return (int) Math.max(0, diff / 3600000L);
     }
+
     private static String fmtHour(Date d) {
         return new SimpleDateFormat("yyyy-MM-dd HH").format(d);
     }
+
     private static String md5(String s) {
         try {
             MessageDigest md = MessageDigest.getInstance("MD5");
@@ -361,6 +416,7 @@ public class WaterSerialIngestService {
             return s;
         }
     }
+
     /** 以 GBK 字节长度截断，避免超过列宽（HEX/ASCII 不会乱码） */
     private static String truncateByGbk(String s, int maxLen) {
         if (s == null) return null;

@@ -8,14 +8,14 @@
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <module name="iot-sanchuan" />
-        <module name="iot-shuimen" />
+        <module name="iot-shuimen-small" />
       </profile>
     </annotationProcessing>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
       <module name="iot-sanchuan" options="-parameters" />
-      <module name="iot-shuimen" options="-parameters" />
+      <module name="iot-shuimen-small" options="-parameters" />
     </option>
   </component>
 </project>
